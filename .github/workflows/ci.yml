@@ -20,7 +20,7 @@ jobs:
       - name: 安装 Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: 重建数据库（8 张 CSV → SQLite）
         run: python scripts/build_database.py
