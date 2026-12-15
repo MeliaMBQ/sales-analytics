@@ -1,0 +1,52 @@
+name: data-pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 重建数据库（8 张 CSV → SQLite）
+        run: python scripts/build_database.py
+
+      - name: 执行 SQL 分析（03 ~ 08）
+        run: python scripts/run_analysis.py
+
+      - name: 数据质量校验（61 项，失败即中断）
+        run: python scripts/verify.py
+
+      - name: 生成单文件看板
+        run: python scripts/build_dashboard.py
+
+      - name: 校验产出可复现（与仓库已提交版本一致）
+        run: |
+          git diff --exit-code -- \
+            outputs/metrics.json \
+            outputs/quality_report.json \
+            docs/数据质量报告.md \
+            dashboard/index.html
+
+      - name: 上传分析产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-outputs
+          path: |
+            outputs/
+            dashboard/index.html
+          if-no-files-found: error

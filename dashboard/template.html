@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>销售运营驾驶舱 · 2026-03</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --g900:#1f3d2b; --g800:#274a34; --g700:#2f5a3e; --g600:#3c6e4c; --g500:#4f8660;
+    --g100:#e3ece2; --g050:#eef4ec;
+    --cream:#f4f1e8; --panel:#fff;
+    --ink:#22302a; --ink2:#41504a; --muted:#7c857c; --line:rgba(34,48,42,.09);
+    --orange:#d9773a; --amber:#d9a441; --red:#b8523c; --blue:#3b6f9e; --teal:#3f7d72;
+    --up:#2f7d4f; --down:#b8523c;
+    --radius:7px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--cream); color:var(--ink); font-size:13px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+  }
+  button,select{font-family:inherit}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50; height:56px; display:flex; align-items:center; gap:14px;
+    padding:0 22px; color:#f2f6ee; flex-shrink:0;
+    background:linear-gradient(100deg,var(--g800) 0%,var(--g600) 62%,#3f7150 100%);
+    box-shadow:0 2px 10px rgba(24,50,30,.22);
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand .logo{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand h1{font-size:15.5px;font-weight:600;letter-spacing:.4px;white-space:nowrap}
+  .brand .sub{font-size:10.5px;opacity:.68;letter-spacing:.8px;margin-left:8px;white-space:nowrap}
+  .topbar .spacer{flex:1}
+  .top-pill{
+    display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 12px;border-radius:8px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);white-space:nowrap;
+  }
+  .top-pill i{width:6px;height:6px;border-radius:50%;background:#8ee39b;box-shadow:0 0 0 3px rgba(142,227,155,.18)}
+  .top-btn{
+    font-size:11.5px;padding:5px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08);color:#f2f6ee;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .top-btn:hover{background:rgba(255,255,255,.18)}
+
+  /* ---------- 主体骨架 ---------- */
+  .shell{display:flex; align-items:flex-start; min-height:calc(100vh - 56px)}
+  .sidebar{
+    width:176px; flex-shrink:0; position:sticky; top:56px; height:calc(100vh - 56px);
+    background:linear-gradient(180deg,var(--g900),#1b3626); color:#d5e2d0;
+    padding:14px 0 10px; display:flex; flex-direction:column; overflow-y:auto;
+  }
+  .nav-label{font-size:9.5px;letter-spacing:1.5px;color:rgba(213,226,208,.42);padding:12px 20px 6px;font-weight:500}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:12.5px;color:rgba(213,226,208,.82);
+    text-decoration:none;border-left:3px solid transparent;transition:background .15s,color .15s;cursor:pointer;
+  }
+  .nav-item .n{font-family:"SF Mono",Consolas,monospace;font-size:10px;opacity:.55;width:16px}
+  .nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--amber);font-weight:500}
+  .nav-item.active .n{opacity:.9}
+  .side-foot{margin-top:auto;padding:14px 20px 6px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;line-height:1.7;color:rgba(213,226,208,.55)}
+  .side-foot b{display:block;color:rgba(240,246,236,.86);font-weight:500;font-size:11.5px;margin-bottom:2px}
+
+  .main{flex:1;min-width:0;padding:16px 22px 30px}
+  .main-inner{max-width:1460px;margin:0 auto}
+
+  /* ---------- 分区 ---------- */
+  .sec{margin-bottom:16px; scroll-margin-top:72px}
+  .sec-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .sec-no{font-family:"SF Mono",Consolas,monospace;font-size:10px;font-weight:600;color:#fff;background:var(--g700);border-radius:4px;padding:1.5px 6px;letter-spacing:.4px}
+  .sec-name{font-size:12.5px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+  .sec-desc{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sec-line{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px);min-width:20px}
+
+  /* ---------- 01 筛选 ---------- */
+  .filterbar{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:9px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    box-shadow:0 1px 2px rgba(38,48,42,.04);
+  }
+  .f-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .f-item select{
+    appearance:none;-webkit-appearance:none;font-size:11.5px;color:var(--ink2);background:#faf9f5;
+    border:1px solid var(--line);border-radius:5px;padding:4px 24px 4px 9px;cursor:pointer;outline:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'><path d='M0 0l4 5 4-5z' fill='%237c857c'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center;
+  }
+  .f-item select:focus{border-color:var(--g500)}
+  .f-sep{font-size:11px;color:var(--muted)}
+  .f-divider{width:1px;height:18px;background:var(--line);margin:0 4px}
+  .f-right{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .f-hint{font-size:10.5px;color:var(--muted)}
+  .f-btn{font-size:11px;padding:4px 11px;border-radius:5px;border:1px solid var(--line);background:#faf9f5;color:var(--ink2);cursor:pointer;transition:.15s}
+  .f-btn:hover{border-color:var(--g500);color:var(--g700)}
+
+  /* ---------- 02 KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 11px;
+    box-shadow:0 1px 2px rgba(38,48,42,.04);position:relative;overflow:hidden;min-width:0;
+  }
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g500);opacity:.65}
+  .kpi.accent::before{background:var(--orange)}
+  .kpi-label{font-size:10.5px;color:var(--muted);margin-bottom:6px;white-space:nowrap}
+  .kpi-value{font-size:23px;font-weight:600;letter-spacing:-.5px;line-height:1.1;white-space:nowrap}
+  .kpi-value span{font-size:11px;font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .kpi-note{font-size:10px;color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- 面板与网格 ---------- */
+  .grid{display:grid;gap:11px}
+  .cols-1-1{grid-template-columns:1fr 1fr}
+  .cols-3-2{grid-template-columns:1.5fr 1fr}
+  .cols-5-4{grid-template-columns:1.25fr 1fr}
+  .stack{margin-top:11px}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(38,48,42,.04);padding:13px 15px 13px;display:flex;flex-direction:column;min-width:0;
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .panel-title{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px;min-width:0}
+  .panel-title::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--g500);flex-shrink:0}
+  .panel-sub{font-size:10.5px;color:var(--muted);margin-left:8px;font-weight:400}
+  .legend{display:flex;align-items:center;gap:12px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
+  .legend .dash{width:14px;height:0;border-top:2px dashed var(--orange);border-radius:0;vertical-align:3px}
+
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart text.ax{font-size:10px;fill:#8a9188}
+  .chart text.qlabel{font-size:9.5px;fill:#a3aaa1;letter-spacing:.3px}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:11.5px;background:#faf9f5;border:1px dashed var(--line);border-radius:6px}
+
+  /* ---------- 横向条形 ---------- */
+  .hbars{display:flex;flex-direction:column;gap:7px}
+  .hbar{display:flex;align-items:center;gap:10px;min-width:0}
+  .hbar-label{width:132px;flex-shrink:0;font-size:11px;line-height:1.3;overflow:hidden}
+  .hbar-label b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar-label span{font-size:9.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar-track{flex:1;height:9px;background:#eef1ea;border-radius:3px;overflow:hidden;min-width:20px}
+  .hbar-fill{height:100%;border-radius:3px;transition:width .25s}
+  .hbar-val{width:78px;flex-shrink:0;text-align:right;font-size:11.5px;font-weight:600;white-space:nowrap}
+
+  /* ---------- 漏斗 ---------- */
+  .funnel{padding-top:2px}
+  .funnel-step{margin-bottom:2px}
+  .funnel-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+  .funnel-name{font-size:11.5px;color:var(--ink2)}
+  .funnel-name i{font-style:normal;font-family:"SF Mono",Consolas,monospace;font-size:9.5px;color:var(--muted);margin-right:7px}
+  .funnel-num{font-size:20px;font-weight:600;letter-spacing:-.3px}
+  .funnel-num small{font-size:10px;font-weight:400;color:var(--muted);margin-left:3px}
+  .funnel-track{height:22px;background:#f1f3ee;border-radius:4px;overflow:hidden}
+  .funnel-fill{height:100%;border-radius:4px;min-width:5px}
+  .funnel-arrow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted);padding:4px 0 6px 2px}
+  .funnel-arrow b{color:var(--g700);font-size:11.5px}
+  .funnel-arrow .loss{margin-left:auto;color:#a3937e}
+  .callout{margin-top:10px;background:#fbf7ee;border:1px solid rgba(217,119,58,.22);border-radius:6px;padding:9px 11px;font-size:11px;color:#6b5a45;line-height:1.65}
+  .callout b{color:var(--orange);font-weight:600}
+  .callout .c-title{font-size:10px;letter-spacing:.6px;color:#a08a6f;margin-bottom:2px}
+
+  /* 粉丝质量 */
+  .fan-box{display:flex;flex-direction:column;gap:12px;padding-top:2px}
+  .fan-item{border:1px solid var(--line);border-radius:6px;padding:10px 11px;background:#fcfcfb}
+  .fan-item .ft{display:flex;align-items:baseline;justify-content:space-between}
+  .fan-item .fn{font-size:11.5px;color:var(--ink2)}
+  .fan-item .fn i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+  .fan-item .fv{font-size:19px;font-weight:600}
+  .fan-item .fs{font-size:10px;color:var(--muted);margin-top:3px}
+  .fan-bar{height:7px;background:#eef1ea;border-radius:3px;margin-top:8px;overflow:hidden}
+  .fan-bar i{display:block;height:100%;border-radius:3px}
+
+  /* ---------- 四象限 ---------- */
+  .qlist{display:flex;flex-direction:column;gap:10px}
+  .qrow{display:grid;grid-template-columns:10px 1fr auto;column-gap:8px;row-gap:4px;align-items:center}
+  .qdot{width:8px;height:8px;border-radius:2px}
+  .qmain{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .qmain b{font-size:11.5px;font-weight:600;white-space:nowrap}
+  .qmain span{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qval{font-size:11px;font-weight:600;white-space:nowrap;text-align:right}
+  .qval small{font-weight:400;color:var(--muted);font-size:10px}
+  .qbar{grid-column:2 / 4;height:5px;background:#eef1ea;border-radius:3px;overflow:hidden;display:flex}
+  .qbar i{height:100%}
+  .qfoot{margin-top:auto;padding-top:10px;font-size:10.5px;color:var(--muted);line-height:1.6;border-top:1px dashed var(--line)}
+
+  /* ---------- 表格 ---------- */
+  .tbl-wrap{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+  .tbl th{
+    position:sticky;top:0;z-index:2;background:#f6f5ef;color:#6b756c;font-weight:500;text-align:left;
+    padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:10.5px;letter-spacing:.2px;
+  }
+  .tbl td{padding:7px 10px;border-bottom:1px solid rgba(34,48,42,.055);white-space:nowrap}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tbody tr:hover{background:#fafbf8}
+  .tbl .num{text-align:right}
+  .tbl th.num{text-align:right}
+  .tbl tr.total td{font-weight:600;background:#faf9f4;border-top:1px solid var(--line)}
+  .tbl .cell-sub{color:var(--muted);font-size:10px}
+  .tbl .strong{font-weight:600}
+
+  .pill{display:inline-block;font-size:10px;padding:1px 7px;border-radius:9px;white-space:nowrap;line-height:1.6}
+  .pill.green{background:rgba(60,110,76,.12);color:#2f5a3e}
+  .pill.blue{background:rgba(59,111,158,.12);color:#2f5a72}
+  .pill.red{background:rgba(184,82,60,.12);color:#9c3f2b}
+  .pill.amber{background:rgba(217,164,65,.16);color:#8a641c}
+  .pill.gray{background:rgba(124,133,124,.12);color:#657066}
+
+  /* ---------- 统计条 ---------- */
+  .stat-strip{display:flex;gap:10px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap}
+  .stat{flex:1;min-width:110px;background:#faf9f5;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .stat .sl{font-size:10px;color:var(--muted)}
+  .stat .sv{font-size:16px;font-weight:600;margin-top:1px}
+  .stat .sv small{font-size:10px;font-weight:400;color:var(--muted);margin-left:3px}
+
+  /* ---------- 环形图 ---------- */
+  .donut-wrap{display:flex;align-items:center;gap:18px;padding:4px 0 2px}
+  .donut-wrap svg{width:152px;height:152px;flex-shrink:0}
+  .donut-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+  .dl-row{display:flex;align-items:center;gap:8px;font-size:11px}
+  .dl-row i{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+  .dl-row .dn{flex:1;min-width:0;color:var(--ink2)}
+  .dl-row .dv{font-weight:600;white-space:nowrap}
+  .dl-row .ds{color:var(--muted);font-size:10px;white-space:nowrap}
+  .donut-note{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--muted);line-height:1.65}
+  .donut-note b{color:var(--ink2);font-weight:600}
+
+  /* 金额分层 */
+  .tier-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+  .tier-label{width:64px;flex-shrink:0;font-size:11px;color:var(--ink2)}
+  .tier-bars{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .tier-bar{display:flex;align-items:center;gap:6px;height:10px}
+  .tier-bar .tb{flex:1;height:8px;background:#f0f2ed;border-radius:2px;overflow:hidden}
+  .tier-bar .tb i{display:block;height:100%;border-radius:2px}
+  .tier-bar span{width:82px;font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .tier-val{width:88px;flex-shrink:0;text-align:right;font-size:11.5px;font-weight:600;line-height:1.3}
+  .tier-val span{display:block;font-size:9.5px;font-weight:400;color:var(--muted)}
+
+  /* 首购 vs 复购 */
+  .type-box{display:flex;flex-direction:column;gap:11px}
+  .type-card{border:1px solid var(--line);border-radius:6px;padding:10px 11px;background:#fcfcfb}
+  .type-head{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;margin-bottom:6px}
+  .type-head i{width:8px;height:8px;border-radius:2px}
+  .type-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .type-grid b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+  .type-grid span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+  .splitbar{display:flex;height:7px;border-radius:3px;overflow:hidden;margin-top:8px;background:#eef1ea}
+  .splitbar i{display:block;height:100%}
+
+  /* ---------- 洞察卡 ---------- */
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .insight{
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--g500);border-radius:var(--radius);
+    padding:13px 15px 13px;box-shadow:0 1px 2px rgba(38,48,42,.04);display:flex;flex-direction:column;min-width:0;
+  }
+  .insight:nth-child(1){border-left-color:var(--red)}
+  .insight:nth-child(2){border-left-color:var(--orange)}
+  .insight:nth-child(3){border-left-color:var(--blue)}
+  .insight .kick{font-size:9.5px;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+  .insight h3{font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.4}
+  .insight p{font-size:11px;color:var(--ink2);line-height:1.7;margin-bottom:9px}
+  .insight p b{font-weight:600;color:var(--ink)}
+  .insight .act{font-size:10.5px;line-height:1.65;color:#5b665d;background:#f7f8f4;border-radius:5px;padding:7px 9px;margin-top:auto}
+  .insight .act b{color:var(--g700);font-weight:600}
+
+  .foot{margin-top:6px;padding:12px 4px 4px;font-size:10.5px;color:#8b9289;line-height:1.8;border-top:1px dashed var(--line)}
+  .foot b{color:#657066;font-weight:500}
+
+  @media (max-width:1180px){
+    .sidebar{display:none}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .cols-3-2,.cols-5-4,.cols-1-1,.insights{grid-template-columns:1fr}
+    .main{padding:14px 14px 24px}
+    .brand .sub{display:none}
+  }
+  @media (max-width:680px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .top-pill{display:none}
+  }
+  @media print{
+    .topbar,.sidebar,.filterbar .f-right,.top-btn{display:none!important}
+    body{background:#fff}
+    .main{padding:0}
+    .panel,.kpi,.insight{break-inside:avoid;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5V8.5M6 13.5V5M9.5 13.5V7M13 13.5V2.5" stroke="#f2f6ee" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <h1>销售运营驾驶舱</h1>
+    <span class="sub">SALES OPERATIONS · 2026-03</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="top-pill"><i></i>数据周期 2026-03-01 — 03-14 · 14 天</div>
+  <button class="top-btn" onclick="window.print()">打印 / 导出 PDF</button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="nav-label">看板导航</div>
+    <a class="nav-item" href="#sec-01"><span class="n">01</span>全局筛选</a>
+    <a class="nav-item" href="#sec-02"><span class="n">02</span>核心指标</a>
+    <a class="nav-item" href="#sec-03"><span class="n">03</span>趋势走势</a>
+    <a class="nav-item" href="#sec-04"><span class="n">04</span>转化漏斗</a>
+    <a class="nav-item" href="#sec-05"><span class="n">05</span>渠道诊断</a>
+    <a class="nav-item" href="#sec-06"><span class="n">06</span>组织效能</a>
+    <a class="nav-item" href="#sec-07"><span class="n">07</span>商品结构</a>
+    <a class="nav-item" href="#sec-08"><span class="n">08</span>明细与行动</a>
+    <div class="side-foot">
+      <b>1,277 笔订单</b>
+      <b>20,360 条线索 · 114 人</b>
+      数据更新至 2026-03-14<br>脱敏口径 · 仅用于分析展示
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+
+      <!-- 01 -->
+      <section class="sec" id="sec-01">
+        <div class="sec-head">
+          <span class="sec-no">01</span><span class="sec-name">全局筛选</span>
+          <span class="sec-desc">一处修改、全页联动；筛选同时作用于 KPI、趋势、渠道、组织、商品与明细</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="filterbar">
+          <div class="f-item">
+            <span>日期</span>
+            <select id="f-start" aria-label="开始日期"></select>
+            <span class="f-sep">至</span>
+            <select id="f-end" aria-label="结束日期"></select>
+          </div>
+          <div class="f-divider"></div>
+          <div class="f-item">
+            <span>业务线</span>
+            <select id="f-side" aria-label="业务线">
+              <option value="all">全部</option>
+              <option value="前端">前端</option>
+              <option value="后端">后端</option>
+            </select>
+          </div>
+          <div class="f-divider"></div>
+          <div class="f-item">
+            <span>小组</span>
+            <select id="f-group" aria-label="小组"></select>
+          </div>
+          <div class="f-right">
+            <span class="f-hint" id="f-hint">全量数据 · 14 天</span>
+            <button class="f-btn" id="f-reset">重置筛选</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="sec" id="sec-02">
+        <div class="sec-head">
+          <span class="sec-no">02</span><span class="sec-name">核心指标</span>
+          <span class="sec-desc">财务、规模、效率、结构六个维度，先回答「整体怎么样」</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <!-- 03 -->
+      <section class="sec" id="sec-03">
+        <div class="sec-head">
+          <span class="sec-no">03</span><span class="sec-name">趋势走势</span>
+          <span class="sec-desc">成交、成本与订单结构的日度变化，判断节奏是否健康</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="grid cols-1-1">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">每日成交金额与投放成本<span class="panel-sub" id="trend-note"></span></div>
+              <div class="legend"><span><i style="background:#4f8660"></i>成交金额</span><span><i class="dash" style="display:inline-block;width:14px;height:0;border:0;border-top:2px solid var(--orange);vertical-align:3px;border-radius:0"></i>投放成本</span></div>
+            </div>
+            <div class="chart" id="chart-gmv-cost"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">每日订单结构<span class="panel-sub">首购 / 复购</span></div>
+              <div class="legend"><span><i style="background:#6f9c7c"></i>首购新单</span><span><i style="background:#d9773a"></i>复购</span></div>
+            </div>
+            <div class="chart" id="chart-orders"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="sec" id="sec-04">
+        <div class="sec-head">
+          <span class="sec-no">04</span><span class="sec-name">转化漏斗</span>
+          <span class="sec-desc">前端获客链路：有效下发 → 加粉 → 首购，定位损耗最大的一跳</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="grid cols-5-4">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">前端获客转化漏斗<span class="panel-sub" id="funnel-note"></span></div>
+              <div class="legend"><span>口径：订单表首购单</span></div>
+            </div>
+            <div class="funnel" id="funnel"></div>
+            <div class="callout" id="funnel-scenario"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">粉丝质量：垂直粉 vs 普通粉<span class="panel-sub">首购转化率</span></div>
+            </div>
+            <div id="fan-quality"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="sec" id="sec-05">
+        <div class="sec-head">
+          <span class="sec-no">05</span><span class="sec-name">渠道诊断</span>
+          <span class="sec-desc">投入成本 × ROI 四象限，找出吃掉预算却不产出的渠道</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="grid cols-3-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">渠道四象限：投入成本 × ROI<span class="panel-sub" id="scatter-sub">气泡大小 = 成交金额</span></div>
+              <div class="legend" id="scatter-legend">
+                <span><i style="background:#3c6e4c"></i>核心·保预算</span>
+                <span><i style="background:#3b6f9e"></i>高潜·可扩量</span>
+                <span><i style="background:#b8523c"></i>重点优化·压成本</span>
+              </div>
+            </div>
+            <div class="chart" id="channel-scatter"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">四象限汇总<span class="panel-sub" id="quad-note"></span></div>
+            </div>
+            <div class="qlist" id="quad-summary"></div>
+            <div class="qfoot" id="quad-foot"></div>
+          </div>
+        </div>
+        <div class="grid cols-1-1 stack">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">渠道成交额 Top 10<span class="panel-sub">前三名橙色高亮</span></div>
+            </div>
+            <div id="channel-top"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">平台汇总<span class="panel-sub">按成交额排序</span></div>
+            </div>
+            <div class="tbl-wrap" id="platform-table" style="max-height:none"></div>
+          </div>
+        </div>
+        <div class="panel stack">
+          <div class="panel-head">
+            <div class="panel-title">渠道明细<span class="panel-sub" id="channel-table-note"></span></div>
+          </div>
+          <div class="tbl-wrap" id="channel-table"></div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="sec" id="sec-06">
+        <div class="sec-head">
+          <span class="sec-no">06</span><span class="sec-name">组织效能</span>
+          <span class="sec-desc">小组人均产出与个人集中度，判断产能断层在哪里</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="grid cols-1-1">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">小组人均产出<span class="panel-sub">成交金额 ÷ 编制人数</span></div>
+              <div class="legend"><span><i style="background:#4f8660"></i>前端</span><span><i style="background:#3f7d72"></i>后端</span></div>
+            </div>
+            <div id="group-bars"></div>
+            <div class="stat-strip" id="group-gap"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">个人产出 Top 10<span class="panel-sub" id="emp-note"></span></div>
+            </div>
+            <div class="tbl-wrap" id="emp-table" style="max-height:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="sec" id="sec-07">
+        <div class="sec-head">
+          <span class="sec-no">07</span><span class="sec-name">商品与订单结构</span>
+          <span class="sec-desc">钱来自哪些商品、哪些价格带、哪些订单状态，退款风险有多大</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="grid cols-3-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">商品成交结构<span class="panel-sub">按成交金额排序</span></div>
+            </div>
+            <div id="product-bars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">订单状态与退款<span class="panel-sub">金额口径</span></div>
+            </div>
+            <div id="status-donut"></div>
+          </div>
+        </div>
+        <div class="grid cols-3-2 stack">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">订单金额分层<span class="panel-sub">每层单量占比 vs 金额占比</span></div>
+              <div class="legend"><span><i style="background:#4f8660"></i>金额占比</span><span><i style="background:#c9d8c6"></i>单量占比</span></div>
+            </div>
+            <div id="tier-bars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">首购 vs 复购<span class="panel-sub">单量、金额、客单价对比</span></div>
+            </div>
+            <div class="type-box" id="type-compare"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="sec" id="sec-08">
+        <div class="sec-head">
+          <span class="sec-no">08</span><span class="sec-name">明细与行动</span>
+          <span class="sec-desc">每日明细可核对，三条结论给出下一步动作</span>
+          <span class="sec-line"></span>
+        </div>
+        <div class="insights" id="insights"></div>
+        <div class="panel stack">
+          <div class="panel-head">
+            <div class="panel-title">每日经营明细<span class="panel-sub" id="daily-note"></span></div>
+          </div>
+          <div class="tbl-wrap" id="daily-table" style="max-height:none"></div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <b>口径说明</b>　成交金额为订单粒度 GMV（含未签收订单）；全口径投放成本含后端内部转单 CH00 的分摊；
+        前端获客漏斗与渠道分析排除 CH00；金额经过脱敏缩放，仅用于结构与比率分析。
+        看板由 <code>scripts/build_dashboard.py</code> 自动生成，数据源 <code>data/sales.db</code>，所有数字可用 <code>sql/</code> 下脚本复现。
+      </footer>
+    </div>
+  </main>
+</div>
+
+<noscript><div style="padding:24px;text-align:center">此看板需要启用 JavaScript 才能渲染图表。</div></noscript>
+
+<script>
+/* ============ 数据（由 build_dashboard.py 注入） ============ */
+const DATA = /*__DASHBOARD_DATA__*/;
+
+/* ============ 基础工具 ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const ESC_MAP = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ESC_MAP[c]);
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const fmtInt = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+const fmt = (n, d = 1) => (Number(n) || 0).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtPct = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : (x * 100).toFixed(d) + "%";
+const fmtWan = (v, d = 1) => fmt(v / 10000, d);
+const fmtSigned = x => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+const median = arr => {
+  if (!arr.length) return null;
+  const a = [...arr].sort((x, y) => x - y), m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+};
+const niceStep = raw => {
+  if (!isFinite(raw) || raw <= 0) return 1;
+  const e = Math.floor(Math.log10(raw)), f = raw / Math.pow(10, e);
+  const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return nf * Math.pow(10, e);
+};
+const niceAxis = (maxVal, ticks = 5) => {
+  const step = niceStep(Math.max(maxVal, 1e-9) / ticks);
+  const max = step * Math.ceil(maxVal / step - 1e-9);
+  return {max, step, count: Math.round(max / step)};
+};
+const fmtAxisMoney = v => v >= 10000 ? (Number.isInteger(v / 10000) ? v / 10000 : (v / 10000).toFixed(1)) + "万" : fmtInt(v);
+const emptyBox = msg => `<div class="empty">${esc(msg)}</div>`;
+
+const groupById = Object.fromEntries(DATA.groups.map(g => [g.id, g]));
+const channelById = Object.fromEntries(DATA.channels.map(c => [c.id, c]));
+const productById = Object.fromEntries(DATA.products.map(p => [p.id, p]));
+
+/* ============ 状态与筛选 ============ */
+const state = {start: 0, end: DATA.dates.length - 1, side: "all", group: "all"};
+const inRange = d => d >= state.start && d <= state.end;
+const dimMatch = (s, g) => (state.side === "all" || s === state.side) && (state.group === "all" || g === state.group);
+const filterOrders = () => DATA.orders.filter(o => inRange(o.d) && dimMatch(o.s, o.g));
+const filterLeads = () => DATA.leads.filter(l => inRange(l.d) && dimMatch(l.s, l.g));
+
+/* ============ 聚合 ============ */
+function dailyAgg(orders, leads) {
+  const arr = DATA.dates.map(() => ({gmv: 0, orders: 0, first: 0, rep: 0, cost: 0, leads: 0, fans: 0, refund: 0, settled: 0}));
+  orders.forEach(o => {
+    const a = arr[o.d];
+    a.gmv += o.a; a.orders++; a.refund += o.r; a.settled += o.se;
+    if (o.t === "首购") a.first++; else a.rep++;
+  });
+  leads.forEach(l => {
+    const a = arr[l.d];
+    a.cost += l.cost;
+    if (l.c !== "CH00") { a.leads += l.n; a.fans += l.f; }
+  });
+  return arr;
+}
+
+const QUAD_COLORS = {
+  "重点优化·压成本": "#b8523c",
+  "核心渠道·保预算": "#3c6e4c",
+  "高潜渠道·可扩量": "#3b6f9e",
+  "观察·达标再加量": "#8a8f85",
+  "零成本": "#9aa097",
+  "无投放": "#9aa097",
+};
+const pillClass = q => q.indexOf("核心") >= 0 ? "green" : q.indexOf("高潜") >= 0 ? "blue" : q.indexOf("重点") >= 0 ? "red" : q.indexOf("观察") >= 0 ? "amber" : "gray";
+
+function computeChannels(orders, leads) {
+  const map = new Map();
+  DATA.channels.filter(c => c.id !== "CH00").forEach(c => map.set(c.id, {
+    id: c.id, name: c.name, platform: c.platform, cost: 0, leads: 0, fans: 0, orders: 0, first: 0, gmv: 0
+  }));
+  leads.forEach(l => {
+    const r = map.get(l.c);
+    if (r) { r.cost += l.cost; r.leads += l.n; r.fans += l.f; }
+  });
+  orders.forEach(o => {
+    const r = map.get(o.c);
+    if (r) { r.orders++; r.gmv += o.a; if (o.t === "首购") r.first++; }
+  });
+  const rows = Array.from(map.values());
+  rows.forEach(r => { r.aov = r.orders ? r.gmv / r.orders : 0; r.roi = r.cost > 0 ? r.gmv / r.cost : null; });
+  const paid = rows.filter(r => r.cost > 0);
+  const totalCost = sum(paid, r => r.cost);
+  // 占比分母 = 全部 19 个外部渠道（含零成本渠道的产出），与 sql/05 口径一致
+  const totalGmv = sum(rows, r => r.gmv);
+  const overallRoi = totalCost > 0 ? totalGmv / totalCost : null;
+  const medianCost = median(paid.map(r => r.cost));
+  rows.forEach(r => {
+    if (r.cost <= 0) r.quad = r.orders > 0 ? "零成本" : "无投放";
+    else if (overallRoi == null) r.quad = "—";
+    else if (r.roi >= overallRoi) r.quad = r.cost >= medianCost ? "核心渠道·保预算" : "高潜渠道·可扩量";
+    else r.quad = r.cost >= medianCost ? "重点优化·压成本" : "观察·达标再加量";
+  });
+  return {rows, paid, medianCost, overallRoi, totalCost, totalGmv};
+}
+
+function quadBuckets(ch) {
+  const defs = [
+    {name: "重点优化·压成本", color: "#b8523c"},
+    {name: "核心渠道·保预算", color: "#3c6e4c"},
+    {name: "高潜渠道·可扩量", color: "#3b6f9e"},
+    {name: "观察·达标再加量", color: "#8a8f85"},
+    {name: "零成本", color: "#9aa097"},
+  ];
+  return defs.map(d => {
+    const list = ch.rows.filter(r => d.name === "零成本" ? r.cost === 0 : r.quad === d.name);
+    const cost = sum(list, r => r.cost), gmv = sum(list, r => r.gmv);
+    return {
+      ...d, n: list.length, cost, gmv,
+      roi: cost > 0 ? gmv / cost : null,
+      budgetShare: ch.totalCost > 0 ? cost / ch.totalCost : 0,
+      outputShare: ch.totalGmv > 0 ? gmv / ch.totalGmv : 0,
+    };
+  }).filter(b => b.n > 0 && !(b.name === "观察·达标再加量" && b.n === 0));
+}
+
+/* ============ HTML 片段 ============ */
+function renderHBars(items, opts = {}) {
+  if (!items.length) return emptyBox(opts.empty || "当前筛选下暂无数据");
+  return `<div class="hbars">` + items.map(it => {
+    const pct = Math.max(0, Math.min(100, (it.ratio || 0) * 100));
+    return `<div class="hbar" title="${esc(it.title || it.label)}">
+      <div class="hbar-label"><b>${esc(it.label)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ""}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%;background:${it.color || "#4f8660"}"></div></div>
+      <div class="hbar-val">${it.valueText || ""}</div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+/* ============ 02 KPI ============ */
+function renderKpis(orders, leads) {
+  const gmv = sum(orders, o => o.a), n = orders.length, aov = n ? gmv / n : 0;
+  const refund = sum(orders, o => o.r);
+  const first = orders.filter(o => o.t === "首购"), rep = orders.filter(o => o.t === "复购");
+  const firstGmv = sum(first, o => o.a), repGmv = sum(rep, o => o.a);
+  const cost = sum(leads, l => l.cost);
+  const frontCost = sum(leads.filter(l => l.c !== "CH00"), l => l.cost);
+  const roi = cost > 0 ? gmv / cost : null;
+  const repShare = gmv > 0 ? repGmv / gmv : 0;
+  const cards = [
+    {label: "成交金额", value: fmtWan(gmv, 2), unit: "万元", accent: true,
+      note: `净贡献 ${fmtWan(gmv - cost, 2)} 万 · 退款率 ${fmtPct(gmv ? refund / gmv : 0, 2)}`},
+    {label: "订单数", value: fmtInt(n), unit: "单",
+      note: `首购 ${fmtInt(first.length)} · 复购 ${fmtInt(rep.length)}`},
+    {label: "客单价", value: fmtInt(aov), unit: "元",
+      note: `首购 ${fmtInt(first.length ? firstGmv / first.length : 0)} · 复购 ${fmtInt(rep.length ? repGmv / rep.length : 0)}`},
+    {label: "投放成本", value: fmtWan(cost, 2), unit: "万元",
+      note: `前端获客 ${fmtWan(frontCost, 2)} 万 · 占 ${fmtPct(cost ? frontCost / cost : 0, 1)}`},
+    {label: "综合 ROI", value: roi == null ? "—" : fmt(roi, 2), unit: "",
+      note: `产出 ÷ 全口径成本`},
+    {label: "复购金额占比", value: fmt(repShare * 100, 1), unit: "%", accent: true,
+      note: `复购 ${fmtInt(rep.length)} 单（占单量 ${fmtPct(n ? rep.length / n : 0, 1)}）`},
+  ];
+  $("#kpis").innerHTML = cards.map(c => `<div class="kpi${c.accent ? " accent" : ""}">
+    <div class="kpi-label">${c.label}</div>
+    <div class="kpi-value">${c.value}${c.unit ? `<span>${c.unit}</span>` : ""}</div>
+    <div class="kpi-note">${c.note}</div>
+  </div>`).join("");
+}
+
+/* ============ 03 趋势 ============ */
+function chartGmvCost(days, arr) {
+  if (!arr.length) return emptyBox("暂无数据");
+  const W = 760, H = 250, pl = 54, pr = 16, pt = 16, pb = 26;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const ax = niceAxis(Math.max(...arr.map(d => Math.max(d.gmv, d.cost)), 1), 5);
+  const max = ax.max;
+  const n = arr.length, step = pw / n, bw = Math.max(4, Math.min(20, step * 0.5));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日成交金额与投放成本">`;
+  for (let i = 0; i <= ax.count; i++) {
+    const v = ax.step * i, y = pt + ph - (v / max) * ph;
+    s += `<line x1="${pl}" y1="${y}" x2="${W - pr}" y2="${y}" stroke="#22302a" stroke-opacity=".07"/>`;
+    s += `<text x="${pl - 8}" y="${y + 3.5}" text-anchor="end" class="ax">${fmtAxisMoney(v)}</text>`;
+  }
+  arr.forEach((d, i) => {
+    const x = pl + step * i + (step - bw) / 2, h = (d.gmv / max) * ph, y = pt + ph - h;
+    s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}" rx="1.5" fill="#4f8660" opacity=".88"/>`;
+  });
+  const pts = arr.map((d, i) => [pl + step * i + step / 2, pt + ph - (d.cost / max) * ph]);
+  s += `<polyline points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="#d9773a" stroke-width="1.8" stroke-linejoin="round"/>`;
+  pts.forEach(p => { s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="#d9773a"/>`; });
+  const every = Math.max(1, Math.ceil(n / 8));
+  arr.forEach((d, i) => {
+    const x = pl + step * i;
+    if (i % every === 0 || i === n - 1) s += `<text x="${(x + step / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ax">${days[i].slice(5)}</text>`;
+    s += `<rect x="${x.toFixed(1)}" y="${pt}" width="${step.toFixed(1)}" height="${ph}" fill="transparent"><title>${days[i]}\n成交 ${fmtWan(d.gmv, 2)} 万 · ${fmtInt(d.orders)} 单\n成本 ${fmtWan(d.cost, 2)} 万 · ROI ${d.cost > 0 ? fmt(d.gmv / d.cost, 2) : "—"}</title></rect>`;
+  });
+  return s + `</svg>`;
+}
+
+function chartOrders(days, arr) {
+  if (!arr.length) return emptyBox("暂无数据");
+  const W = 760, H = 250, pl = 40, pr = 14, pt = 16, pb = 26;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const ax = niceAxis(Math.max(...arr.map(d => d.orders), 1), 5);
+  const max = ax.max;
+  const n = arr.length, step = pw / n, bw = Math.max(4, Math.min(20, step * 0.55));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日订单结构">`;
+  for (let i = 0; i <= ax.count; i++) {
+    const v = ax.step * i, y = pt + ph - (v / max) * ph;
+    s += `<line x1="${pl}" y1="${y}" x2="${W - pr}" y2="${y}" stroke="#22302a" stroke-opacity=".07"/>`;
+    s += `<text x="${pl - 8}" y="${y + 3.5}" text-anchor="end" class="ax">${fmtInt(v)}</text>`;
+  }
+  arr.forEach((d, i) => {
+    const x = pl + step * i + (step - bw) / 2;
+    const hFirst = (d.first / max) * ph, hRep = (d.rep / max) * ph;
+    const yFirst = pt + ph - hFirst, yRep = yFirst - hRep;
+    s += `<rect x="${x.toFixed(1)}" y="${yFirst.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(hFirst, 0).toFixed(1)}" rx="1.2" fill="#6f9c7c"/>`;
+    s += `<rect x="${x.toFixed(1)}" y="${yRep.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(hRep, 0).toFixed(1)}" rx="1.2" fill="#d9773a" opacity=".9"/>`;
+  });
+  const every = Math.max(1, Math.ceil(n / 8));
+  arr.forEach((d, i) => {
+    const x = pl + step * i;
+    if (i % every === 0 || i === n - 1) s += `<text x="${(x + step / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" class="ax">${days[i].slice(5)}</text>`;
+    s += `<rect x="${x.toFixed(1)}" y="${pt}" width="${step.toFixed(1)}" height="${ph}" fill="transparent"><title>${days[i]}\n订单 ${d.orders} 单（首购 ${d.first} / 复购 ${d.rep}）\n复购占比 ${fmtPct(d.orders ? d.rep / d.orders : 0, 1)}</title></rect>`;
+  });
+  return s + `</svg>`;
+}
+
+function renderTrend(orders, leads) {
+  const arr = dailyAgg(orders, leads).slice(state.start, state.end + 1);
+  const days = DATA.dates.slice(state.start, state.end + 1);
+  $("#chart-gmv-cost").innerHTML = chartGmvCost(days, arr);
+  $("#chart-orders").innerHTML = chartOrders(days, arr);
+  let note = "区间仅 1 天，不做前后半程对比";
+  if (arr.length >= 4) {
+    const mid = Math.floor(arr.length / 2);
+    const a = sum(arr.slice(0, mid), d => d.gmv), b = sum(arr.slice(mid), d => d.gmv);
+    note = a > 0 ? `后半程成交额较前半程 ${fmtSigned((b - a) / a)}` : "前半程无成交";
+  } else if (arr.length > 1) {
+    const a = arr[0].gmv, b = sum(arr.slice(1), d => d.gmv) / (arr.length - 1);
+    note = a > 0 ? `日均成交较首日 ${fmtSigned((b - a) / a)}` : "";
+  }
+  $("#trend-note").textContent = note;
+}
+
+/* ============ 04 漏斗 ============ */
+function funnelContext() {
+  let scopeGroup = null;
+  if (state.group !== "all") {
+    const g = groupById[state.group];
+    if (g && g.side === "前端") scopeGroup = state.group;
+  }
+  if (state.side === "后端") scopeGroup = null;
+  return scopeGroup;
+}
+
+function renderFunnel() {
+  const scopeGroup = funnelContext();
+  const leadsRows = DATA.leads.filter(l => inRange(l.d) && l.c !== "CH00" && (scopeGroup ? l.g === scopeGroup : true));
+  const firstOrders = DATA.orders.filter(o => inRange(o.d) && o.s === "前端" && o.t === "首购" && (scopeGroup ? o.g === scopeGroup : true));
+  const allFront = DATA.orders.filter(o => inRange(o.d) && o.s === "前端" && (scopeGroup ? o.g === scopeGroup : true));
+  const leads = sum(leadsRows, l => l.n), fans = sum(leadsRows, l => l.f);
+  const firstN = firstOrders.length, firstGmv = sum(firstOrders, o => o.a);
+  const repN = allFront.length - firstN;
+  const r1 = leads > 0 ? fans / leads : 0;
+  const r2 = fans > 0 ? firstN / fans : 0;
+  const r3 = leads > 0 ? firstN / leads : 0;
+  $("#funnel-note").textContent = scopeGroup
+    ? `${groupById[scopeGroup].name} · 前端获客口径`
+    : "前端获客链路 · 不含内部转单 CH00";
+  $("#funnel").innerHTML = `
+    <div class="funnel-step">
+      <div class="funnel-top"><span class="funnel-name"><i>01</i>有效下发</span><span class="funnel-num">${fmtInt(leads)}<small>条</small></span></div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:100%;background:#4f8660"></div></div>
+    </div>
+    <div class="funnel-arrow">加粉率 <b>${fmtPct(r1, 1)}</b><span class="loss">流失 ${fmtPct(1 - r1, 1)}</span></div>
+    <div class="funnel-step">
+      <div class="funnel-top"><span class="funnel-name"><i>02</i>成功加粉</span><span class="funnel-num">${fmtInt(fans)}<small>人</small></span></div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:${(r1 * 100).toFixed(1)}%;background:#6f9c7c"></div></div>
+    </div>
+    <div class="funnel-arrow">首购转化率 <b>${fmtPct(r2, 2)}</b><span class="loss">流失 ${fmtPct(1 - r2, 1)}</span></div>
+    <div class="funnel-step">
+      <div class="funnel-top"><span class="funnel-name"><i>03</i>首购成交</span><span class="funnel-num">${fmtInt(firstN)}<small>单</small></span></div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:${(r2 * 100).toFixed(2)}%;background:#d9773a"></div></div>
+    </div>
+    <div class="funnel-arrow">首购 → 总成交 <span style="color:var(--ink2)">叠加复购 ${fmtInt(repN)} 单</span><span class="loss">全链路 ${fmtPct(r3, 2)}</span></div>`;
+  const aov = firstN > 0 ? firstGmv / firstN : 0;
+  const per1 = fans * 0.01 * aov;
+  const addTo10 = fans * Math.max(0, 0.10 - r2);
+  $("#funnel-scenario").innerHTML = fans > 0 ? `
+    <div class="c-title">敏感性测算 · 假设加粉量与首购客单（${fmtInt(aov)} 元）不变</div>
+    首购转化率每提升 <b>1pp</b> ≈ 新增 <b>${fmtInt(fans * 0.01)} 单</b> / <b>${fmt(per1 / 10000, 1)} 万元</b>；
+    从 ${fmtPct(r2, 2)} 提升到 <b>10%</b> ≈ 新增 <b>${fmtInt(addTo10)} 单</b> / <b>${fmt(addTo10 * aov / 10000, 1)} 万元</b>。
+  ` : `<div class="c-title">敏感性测算</div>当前筛选下没有前端加粉数据。`;
+
+  // 粉丝质量
+  const fanTotal = sum(leadsRows, l => l.f);
+  const vf = sum(leadsRows, l => l.vf), vfo = sum(leadsRows, l => l.vfo);
+  const fo = sum(leadsRows, l => l.fo);
+  const nf = fanTotal - vf, nfo = fo - vfo;
+  const vr = vf > 0 ? vfo / vf : 0, nr = nf > 0 ? nfo / nf : 0;
+  const maxRate = Math.max(vr, nr, 0.0001);
+  const fansHtml = fanTotal > 0 ? `
+    <div class="fan-box">
+      <div class="fan-item">
+        <div class="ft"><span class="fn"><i style="background:#9aa097"></i>普通粉</span><span class="fv">${fmtPct(nr, 2)}</span></div>
+        <div class="fan-bar"><i style="width:${(nr / maxRate * 100).toFixed(1)}%;background:#9aa097"></i></div>
+        <div class="fs">加粉 ${fmtInt(nf)} 人 · 首购标记 ${fmtInt(nfo)} 条</div>
+      </div>
+      <div class="fan-item">
+        <div class="ft"><span class="fn"><i style="background:#d9773a"></i>垂直粉</span><span class="fv">${fmtPct(vr, 2)}</span></div>
+        <div class="fan-bar"><i style="width:${(vr / maxRate * 100).toFixed(1)}%;background:#d9773a"></i></div>
+        <div class="fs">加粉 ${fmtInt(vf)} 人 · 首购标记 ${fmtInt(vfo)} 条</div>
+      </div>
+      <div class="callout" style="margin-top:2px">
+        <div class="c-title">判断</div>
+        垂直粉只占加粉量的 <b>${fmtPct(fanTotal ? vf / fanTotal : 0, 1)}</b>，首购转化率却是普通粉的 <b>${nr > 0 ? fmt(vr / nr, 2) : "—"} 倍</b>。
+        这是被低估的高价值池，值得单独设计承接与首购权益。
+      </div>
+    </div>` : emptyBox("当前筛选下暂无加粉数据");
+  $("#fan-quality").innerHTML = fansHtml;
+}
+
+/* ============ 05 渠道 ============ */
+function scatterChart(ch) {
+  const paid = ch.paid;
+  if (!paid.length) return emptyBox("当前筛选下没有付费渠道数据");
+  const W = 720, H = 352, pl = 50, pr = 18, pt = 24, pb = 48;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const xAxis = niceAxis(Math.max(...paid.map(r => r.cost)), 5);
+  const yAxis = niceAxis(Math.max(...paid.map(r => r.roi), ch.overallRoi || 0) * 1.06, 5);
+  const x = v => pl + (v / xAxis.max) * pw;
+  const y = v => pt + ph - (v / yAxis.max) * ph;
+  const maxGmv = Math.max(...paid.map(r => r.gmv), 1);
+  const yDec = yAxis.step < 0.1 ? 2 : yAxis.step < 1 ? 1 : 0;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="渠道四象限散点图">`;
+  for (let i = 0; i <= yAxis.count; i++) {
+    const yv = yAxis.step * i, yy = y(yv);
+    s += `<line x1="${pl}" y1="${yy.toFixed(1)}" x2="${W - pr}" y2="${yy.toFixed(1)}" stroke="#22302a" stroke-opacity=".06"/>`;
+    s += `<text x="${pl - 8}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" class="ax">${fmt(yv, yDec)}</text>`;
+  }
+  for (let i = 0; i <= xAxis.count; i++) {
+    const xv = xAxis.step * i, xx = x(xv);
+    if (i > 0) s += `<line x1="${xx.toFixed(1)}" y1="${pt}" x2="${xx.toFixed(1)}" y2="${pt + ph}" stroke="#22302a" stroke-opacity=".045"/>`;
+    s += `<text x="${xx.toFixed(1)}" y="${H - 26}" text-anchor="middle" class="ax">${xv === 0 ? "0" : fmtAxisMoney(xv)}</text>`;
+  }
+  s += `<text x="${(pl + pw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="ax">投入成本（万元）→</text>`;
+  s += `<text x="${pl - 40}" y="${pt - 9}" class="ax">ROI ↑</text>`;
+  // 分界线
+  if (ch.medianCost != null) {
+    s += `<line x1="${x(ch.medianCost).toFixed(1)}" y1="${pt}" x2="${x(ch.medianCost).toFixed(1)}" y2="${pt + ph}" stroke="#22302a" stroke-opacity=".28" stroke-dasharray="4 4"/>`;
+  }
+  if (ch.overallRoi != null) {
+    s += `<line x1="${pl}" y1="${y(ch.overallRoi).toFixed(1)}" x2="${W - pr}" y2="${y(ch.overallRoi).toFixed(1)}" stroke="#d9773a" stroke-opacity=".6" stroke-dasharray="4 4"/>`;
+  }
+  // 象限角标
+  s += `<text x="${pl + 8}" y="${pt + ph - 8}" class="qlabel">观察 · 达标再加量</text>`;
+  s += `<text x="${W - pr - 8}" y="${pt + ph - 8}" text-anchor="end" class="qlabel" style="fill:#b08a83">重点优化 · 压成本</text>`;
+  s += `<text x="${pl + 8}" y="${pt + 14}" class="qlabel">高潜 · 可扩量</text>`;
+  s += `<text x="${W - pr - 8}" y="${pt + 14}" text-anchor="end" class="qlabel" style="fill:#7f9b86">核心 · 保预算</text>`;
+  // 气泡
+  const sorted = [...paid].sort((a, b) => b.gmv - a.gmv);
+  sorted.forEach(r => {
+    const cx = x(r.cost), cy = y(r.roi), rad = 4.5 + 11 * Math.sqrt(r.gmv / maxGmv);
+    const color = QUAD_COLORS[r.quad] || "#8a8f85";
+    s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${color}" fill-opacity=".72" stroke="#fff" stroke-width="1.2"><title>${esc(r.name)}（${esc(r.platform)}）\n成本 ${fmtWan(r.cost, 2)} 万 · 成交 ${fmtWan(r.gmv, 2)} 万\nROI ${fmt(r.roi, 2)} · 客单 ${fmtInt(r.aov)} 元\n${r.quad}</title></circle>`;
+  });
+  // 标签：只标高成本与高 ROI 渠道，避免中部拥挤
+  const labels = paid.filter(r => r.cost >= 45000 || r.roi >= 2.05).sort((a, b) => b.cost - a.cost);
+  labels.forEach(r => {
+    const cx = x(r.cost), cy = y(r.roi), rad = 4.5 + 11 * Math.sqrt(r.gmv / maxGmv);
+    const right = cx > W - pr - 58;
+    const lx = right ? cx - rad - 5 : cx + rad + 5;
+    s += `<text x="${lx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="${right ? "end" : "start"}" style="font-size:9.5px;fill:#4c5850;font-weight:500">${esc(r.name.replace("-CH", "·"))}</text>`;
+  });
+  return s + `</svg>`;
+}
+
+function renderChannels(orders, leads) {
+  const ch = computeChannels(orders, leads);
+  const hasData = ch.rows.some(r => r.cost > 0 || r.orders > 0);
+  if (!hasData) {
+    const msg = "当前筛选下没有外部渠道数据：后端订单全部来自内部转单 CH00，请切换为「全部」或「前端」查看渠道诊断。";
+    $("#channel-scatter").innerHTML = emptyBox(msg);
+    $("#quad-summary").innerHTML = emptyBox("无渠道数据");
+    $("#quad-foot").textContent = "";
+    $("#quad-note").textContent = "";
+    $("#channel-top").innerHTML = emptyBox("无渠道数据");
+    $("#platform-table").innerHTML = emptyBox("无渠道数据");
+    $("#channel-table").innerHTML = emptyBox(msg);
+    $("#channel-table-note").textContent = "";
+    return;
+  }
+  $("#channel-scatter").innerHTML = scatterChart(ch);
+  $("#scatter-sub").textContent = `分界线：成本中位数 ${fmtWan(ch.medianCost, 1)}万 · 整体 ROI ${fmt(ch.overallRoi, 2)} · 气泡 = 成交额`;
+  const buckets = quadBuckets(ch);
+  $("#quad-note").textContent = `付费渠道整体 ROI ${ch.overallRoi == null ? "—" : fmt(ch.overallRoi, 2)}`;
+  $("#quad-summary").innerHTML = buckets.map(b => {
+    const totalBar = Math.max(b.budgetShare, b.outputShare, 0.001);
+    return `<div class="qrow" title="${esc(b.name)}：${b.n} 个渠道，预算 ${fmtWan(b.cost, 2)} 万，产出 ${fmtWan(b.gmv, 2)} 万">
+      <span class="qdot" style="background:${b.color}"></span>
+      <div class="qmain"><b>${esc(b.name)}</b><span>${b.n} 个渠道${b.roi == null ? " · ROI —" : ` · ROI ${fmt(b.roi, 2)}`}</span></div>
+      <div class="qval">${fmtPct(b.budgetShare, 1)} <small>预算</small></div>
+      <div class="qbar"><i style="width:${(b.budgetShare / totalBar * 100).toFixed(1)}%;background:${b.color};opacity:.85"></i><i style="width:${(b.outputShare / totalBar * 100).toFixed(1)}%;background:${b.color};opacity:.32"></i></div>
+    </div>`;
+  }).join("");
+  const bad = buckets.find(b => b.name === "重点优化·压成本");
+  const good = buckets.find(b => b.name === "高潜渠道·可扩量");
+  if (bad && good && bad.roi != null) {
+    const released = bad.cost * 0.3;
+    const net = released * (good.roi - bad.roi);
+    const totalCostAll = sum(DATA.leads, l => l.cost);
+    const totalGmvAll = sum(DATA.orders, o => o.a);
+    $("#quad-foot").innerHTML = `图中深色条为预算占比、浅色条为产出占比。<br>
+      低效两渠道占用 <b>${fmtPct(bad.budgetShare, 1)}</b> 预算、贡献 <b>${fmtPct(bad.outputShare, 1)}</b> 产出；
+      若释放其 30% 预算（${fmtWan(released, 1)} 万）转投高潜渠道，静态测算净增产出 <b>${fmtWan(net, 1)} 万</b>，综合 ROI ${fmt(totalGmvAll / totalCostAll, 2)} → <b>${fmt((totalGmvAll + net) / totalCostAll, 2)}</b>。`;
+  } else {
+    $("#quad-foot").textContent = "当前筛选下无低效渠道象限或高潜渠道象限。";
+  }
+
+  // Top 10
+  const top = ch.rows.filter(r => r.gmv > 0).sort((a, b) => b.gmv - a.gmv).slice(0, 10);
+  const maxGmv = Math.max(...top.map(r => r.gmv), 1);
+  $("#channel-top").innerHTML = renderHBars(top.map((r, i) => ({
+    label: r.name,
+    sub: `${r.platform} · ROI ${r.roi == null ? "—" : fmt(r.roi, 2)} · 客单 ${fmtInt(r.aov)}`,
+    ratio: r.gmv / maxGmv,
+    valueText: `${fmtWan(r.gmv, 1)}万`,
+    color: i < 3 ? "#d9773a" : "#4f8660",
+    title: `${r.name}\n成交 ${fmtWan(r.gmv, 2)} 万 · ${r.orders} 单 · 客单 ${fmtInt(r.aov)} 元\n成本 ${fmtWan(r.cost, 2)} 万 · ROI ${r.roi == null ? "—" : fmt(r.roi, 2)} · ${r.quad}`,
+  })));
+
+  // 平台汇总
+  const pmap = new Map();
+  ch.rows.forEach(r => {
+    if (!pmap.has(r.platform)) pmap.set(r.platform, {platform: r.platform, channels: 0, active: 0, cost: 0, gmv: 0, orders: 0});
+    const p = pmap.get(r.platform);
+    p.channels++; if (r.orders > 0) p.active++;
+    p.cost += r.cost; p.gmv += r.gmv; p.orders += r.orders;
+  });
+  const plats = Array.from(pmap.values()).sort((a, b) => b.gmv - a.gmv);
+  $("#platform-table").innerHTML = `<table class="tbl">
+    <thead><tr><th>平台</th><th class="num">渠道数</th><th class="num">成本（元）</th><th class="num">成交额（元）</th><th class="num">ROI</th><th class="num">预算占比</th><th class="num">产出占比</th></tr></thead>
+    <tbody>${plats.map(p => `<tr>
+      <td class="strong">${esc(p.platform)}</td>
+      <td class="num">${p.active} / ${p.channels}</td>
+      <td class="num">${fmtInt(p.cost)}</td>
+      <td class="num">${fmtInt(p.gmv)}</td>
+      <td class="num"><span class="pill ${p.cost > 0 && p.gmv / p.cost >= (ch.overallRoi || 1) ? "green" : p.cost > 0 ? "red" : "gray"}">${p.cost > 0 ? fmt(p.gmv / p.cost, 2) : "—"}</span></td>
+      <td class="num">${fmtPct(ch.totalCost > 0 ? p.cost / ch.totalCost : 0, 1)}</td>
+      <td class="num">${fmtPct(ch.totalGmv > 0 ? p.gmv / ch.totalGmv : 0, 1)}</td>
+    </tr>`).join("")}</tbody></table>`;
+
+  // 渠道明细
+  const rows = ch.rows.filter(r => r.cost > 0 || r.orders > 0 || r.leads > 0)
+    .sort((a, b) => b.cost - a.cost || b.gmv - a.gmv);
+  $("#channel-table-note").textContent = `${rows.length} 个有记录渠道 · 按投入成本降序 · 不含 CH00`;
+  $("#channel-table").innerHTML = `<table class="tbl">
+    <thead><tr>
+      <th>渠道</th><th>平台</th><th class="num">投入成本</th><th class="num">线索</th><th class="num">加粉</th>
+      <th class="num">成交单</th><th class="num">成交额</th><th class="num">客单价</th><th class="num">ROI</th><th>象限</th>
+    </tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td class="strong">${esc(r.name)}</td>
+      <td>${esc(r.platform)}</td>
+      <td class="num">${fmtInt(r.cost)}</td>
+      <td class="num">${fmtInt(r.leads)}</td>
+      <td class="num">${fmtInt(r.fans)}</td>
+      <td class="num">${fmtInt(r.orders)}</td>
+      <td class="num">${fmtInt(r.gmv)}</td>
+      <td class="num">${r.orders ? fmtInt(r.aov) : "—"}</td>
+      <td class="num">${r.roi == null ? "—" : fmt(r.roi, 2)}</td>
+      <td><span class="pill ${pillClass(r.quad)}">${esc(r.quad)}</span></td>
+    </tr>`).join("")}</tbody></table>`;
+}
+
+/* ============ 06 组织效能 ============ */
+function computeGroups(orders, leads) {
+  return DATA.groups
+    .filter(g => (state.side === "all" || g.side === state.side) && (state.group === "all" || g.id === state.group))
+    .map(g => {
+      const os = orders.filter(o => o.g === g.id), ls = leads.filter(l => l.g === g.id);
+      const gmv = sum(os, o => o.a), n = os.length, cost = sum(ls, l => l.cost), fans = sum(ls, l => l.f);
+      const first = os.filter(o => o.t === "首购").length;
+      return {
+        ...g, gmv, orders: n, cost, leads: sum(ls, l => l.n), fans, first,
+        perCap: g.headcount ? gmv / g.headcount : 0,
+        aov: n ? gmv / n : 0,
+        roi: cost > 0 ? gmv / cost : null,
+        firstRate: fans > 0 ? first / fans : null,
+      };
+    })
+    .sort((a, b) => b.perCap - a.perCap);
+}
+
+function renderOrg(orders, leads) {
+  const groups = computeGroups(orders, leads);
+  const maxPer = Math.max(...groups.map(g => g.perCap), 1);
+  $("#group-bars").innerHTML = renderHBars(groups.map(g => ({
+    label: g.name,
+    sub: `${g.side} · 成交 ${fmtWan(g.gmv, 1)}万 · ${g.headcount} 人`,
+    ratio: g.perCap / maxPer,
+    valueText: `${fmtWan(g.perCap, 2)}万`,
+    color: g.side === "前端" ? "#4f8660" : "#3f7d72",
+    title: `${g.name}（${g.side} · ${g.headcount} 人）\n成交 ${fmtWan(g.gmv, 2)} 万 · ${g.orders} 单 · 客单 ${fmtInt(g.aov)} 元\n人均产出 ${fmtInt(g.perCap)} 元\n首购转化 ${g.firstRate == null ? "—" : fmtPct(g.firstRate, 1)} · ROI ${g.roi == null ? "—" : fmt(g.roi, 2)}`,
+  })), {empty: "当前筛选下暂无小组数据"});
+
+  // 差距统计
+  const gapBox = $("#group-gap");
+  if (state.group !== "all" || !groups.length) {
+    const g = groups[0];
+    gapBox.innerHTML = g ? `<div class="stat"><div class="sl">当前小组人均产出</div><div class="sv">${fmtInt(g.perCap)}<small>元</small></div></div>
+      <div class="stat"><div class="sl">成交金额</div><div class="sv">${fmtWan(g.gmv, 1)}<small>万元</small></div></div>
+      <div class="stat"><div class="sl">有产出 / 编制</div><div class="sv">${new Set(orders.map(o => o.e)).size}<small>/ ${g.headcount} 人</small></div></div>` : "";
+  } else {
+    const gapOf = side => {
+      const pos = groups.filter(g => g.side === side).map(g => g.perCap).filter(v => v > 0);
+      return pos.length ? Math.max(...pos) / Math.min(...pos) : null;
+    };
+    const zero = groups.filter(g => g.gmv === 0);
+    const gf = gapOf("前端"), gb = gapOf("后端");
+    gapBox.innerHTML = `
+      <div class="stat"><div class="sl">前端组间人均极差</div><div class="sv">${gf == null ? "—" : fmt(gf, 1)}<small>倍</small></div></div>
+      <div class="stat"><div class="sl">后端组间人均极差</div><div class="sv">${gb == null ? "—" : fmt(gb, 1)}<small>倍</small></div></div>
+      <div class="stat"><div class="sl">零产出小组</div><div class="sv">${zero.length}<small>个${zero.length ? " · " + esc(zero.map(z => z.name).join("、")) : ""}</small></div></div>`;
+  }
+
+  // Top 10 员工
+  const emap = new Map();
+  orders.forEach(o => {
+    let e = emap.get(o.e);
+    if (!e) { e = {id: o.e, side: o.s, g: o.g, orders: 0, gmv: 0}; emap.set(o.e, e); }
+    e.orders++; e.gmv += o.a;
+  });
+  const emps = Array.from(emap.values()).sort((a, b) => b.gmv - a.gmv).slice(0, 10);
+  const headTotal = sum(groups, g => g.headcount);
+  $("#emp-note").textContent = `${emap.size} 人有产出 / ${headTotal} 人 · 按成交金额`;
+  if (!emps.length) {
+    $("#emp-table").innerHTML = emptyBox("当前筛选下暂无成交数据");
+  } else {
+    $("#emp-table").innerHTML = `<table class="tbl">
+      <thead><tr><th>排名</th><th>工号</th><th>业务线</th><th>小组</th><th class="num">成交单</th><th class="num">成交额</th><th class="num">客单价</th></tr></thead>
+      <tbody>${emps.map((e, i) => `<tr>
+        <td class="strong">${i + 1}</td>
+        <td>${esc(e.id)}</td>
+        <td>${esc(e.side)}</td>
+        <td>${esc(groupById[e.g] ? groupById[e.g].name : "—")}</td>
+        <td class="num">${e.orders}</td>
+        <td class="num strong">${fmtInt(e.gmv)}</td>
+        <td class="num">${fmtInt(e.orders ? e.gmv / e.orders : 0)}</td>
+      </tr>`).join("")}</tbody></table>`;
+  }
+}
+
+/* ============ 07 商品与订单结构 ============ */
+function donutSvg(segments, centerTop, centerBottom) {
+  const W = 160, H = 160, cx = 80, cy = 80, r = 56, C = 2 * Math.PI * r;
+  const total = sum(segments, s => s.value);
+  let offset = 0, s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="订单状态环形图">`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#eef1ea" stroke-width="18"/>`;
+  if (total > 0) {
+    segments.forEach(seg => {
+      if (seg.value <= 0) return;
+      const len = C * seg.value / total;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${seg.color}" stroke-width="18"
+        stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"
+        transform="rotate(-90 ${cx} ${cy})"><title>${esc(seg.name)}：${fmtInt(seg.value)} 元（${fmtPct(seg.value / total, 1)}）</title></circle>`;
+      offset += len;
+    });
+  }
+  s += `<text x="${cx}" y="${cy - 3}" text-anchor="middle" style="font-size:17px;font-weight:600;fill:#22302a">${centerTop}</text>`;
+  s += `<text x="${cx}" y="${cy + 13}" text-anchor="middle" style="font-size:9px;fill:#7c857c">${centerBottom}</text>`;
+  return s + `</svg>`;
+}
+
+function renderProducts(orders) {
+  const totalGmv = sum(orders, o => o.a), totalN = orders.length;
+  if (!totalN) {
+    ["#product-bars", "#status-donut", "#tier-bars", "#type-compare"].forEach(id => $(id).innerHTML = emptyBox("当前筛选下暂无订单数据"));
+    return;
+  }
+  // 商品
+  const pmap = new Map();
+  orders.forEach(o => {
+    let p = pmap.get(o.p);
+    if (!p) { p = {id: o.p, gmv: 0, n: 0}; pmap.set(o.p, p); }
+    p.gmv += o.a; p.n++;
+  });
+  const prods = Array.from(pmap.values()).sort((a, b) => b.gmv - a.gmv);
+  const maxProd = Math.max(...prods.map(p => p.gmv), 1);
+  $("#product-bars").innerHTML = renderHBars(prods.map((p, i) => {
+    const meta = productById[p.id] || {name: p.id, category: ""};
+    const share = totalGmv > 0 ? p.gmv / totalGmv : 0;
+    return {
+      label: meta.name,
+      sub: `${meta.category} · ${p.n} 单 · 占比 ${fmtPct(share, 1)}`,
+      ratio: p.gmv / maxProd,
+      valueText: `${fmtWan(p.gmv, 1)}万`,
+      color: i === 0 ? "#d9773a" : "#4f8660",
+      title: `${meta.name}（${meta.category}）\n成交 ${fmtWan(p.gmv, 2)} 万 · ${p.n} 单 · 客单 ${fmtInt(p.gmv / p.n)} 元`,
+    };
+  }));
+
+  // 订单状态
+  const statusDefs = [
+    {k: "已签收", color: "#3c6e4c"},
+    {k: "待收货", color: "#d9a441"},
+    {k: "退货", color: "#b8523c"},
+  ];
+  const st = statusDefs.map(d => {
+    const list = orders.filter(o => o.k === d.k);
+    return {...d, n: list.length, gmv: sum(list, o => o.a)};
+  });
+  const settled = sum(orders, o => o.se), refund = sum(orders, o => o.r);
+  const statusTotal = sum(st, x => x.gmv);
+  $("#status-donut").innerHTML = `
+    <div class="donut-wrap">
+      ${donutSvg(st.map(x => ({name: x.k, value: x.gmv, color: x.color})), fmtWan(totalGmv, 1) + "万", "成交金额")}
+      <div class="donut-legend">
+        ${st.map(x => `<div class="dl-row" title="${x.k}：${fmtInt(x.n)} 单，成交 ${fmtWan(x.gmv, 2)} 万">
+          <i style="background:${x.color}"></i><span class="dn">${x.k}</span>
+          <span class="ds">${fmtInt(x.n)} 单</span>
+          <span class="dv">${fmtPct(statusTotal > 0 ? x.gmv / statusTotal : 0, 1)}</span>
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="donut-note">退款金额 <b>${fmtWan(refund, 2)} 万</b> · 退款率 <b>${fmtPct(totalGmv ? refund / totalGmv : 0, 2)}</b><br>
+      签收金额 <b>${fmtWan(settled, 2)} 万</b> · 签收率 <b>${fmtPct(totalGmv ? settled / totalGmv : 0, 2)}</b>（含待收货未回款）</div>`;
+
+  // 金额分层
+  const tiers = [
+    {label: "< 1 千", lo: 0, hi: 1000},
+    {label: "1–2 千", lo: 1000, hi: 2000},
+    {label: "2–3 千", lo: 2000, hi: 3000},
+    {label: "3–5 千", lo: 3000, hi: 5000},
+    {label: "5 千以上", lo: 5000, hi: Infinity},
+  ].map(t => {
+    const list = orders.filter(o => o.a >= t.lo && o.a < t.hi);
+    return {...t, n: list.length, gmv: sum(list, o => o.a)};
+  });
+  const maxTierGmvShare = Math.max(...tiers.map(t => totalGmv > 0 ? t.gmv / totalGmv : 0), 0.001);
+  const maxTierNShare = Math.max(...tiers.map(t => totalN > 0 ? t.n / totalN : 0), 0.001);
+  $("#tier-bars").innerHTML = tiers.map(t => {
+    const gs = totalGmv > 0 ? t.gmv / totalGmv : 0, ns = totalN > 0 ? t.n / totalN : 0;
+    return `<div class="tier-row" title="${t.label}：${t.n} 单，成交 ${fmtWan(t.gmv, 2)} 万">
+      <div class="tier-label">${t.label}</div>
+      <div class="tier-bars">
+        <div class="tier-bar"><div class="tb"><i style="width:${(gs / maxTierGmvShare * 100).toFixed(1)}%;background:#4f8660"></i></div><span>金额 ${fmtPct(gs, 1)}</span></div>
+        <div class="tier-bar"><div class="tb"><i style="width:${(ns / maxTierNShare * 100).toFixed(1)}%;background:#c9d8c6"></i></div><span>单量 ${fmtPct(ns, 1)}</span></div>
+      </div>
+      <div class="tier-val">${fmtWan(t.gmv, 1)}万<span>${fmtInt(t.n)} 单</span></div>
+    </div>`;
+  }).join("");
+
+  // 首购 vs 复购
+  const first = orders.filter(o => o.t === "首购"), rep = orders.filter(o => o.t === "复购");
+  const fGmv = sum(first, o => o.a), rGmv = sum(rep, o => o.a);
+  const fN = first.length, rN = rep.length;
+  const fShareN = totalN ? fN / totalN : 0, rShareN = totalN ? rN / totalN : 0;
+  const card = (name, color, n, gmv, shareN, shareGmv) => `
+    <div class="type-card">
+      <div class="type-head"><i style="background:${color}"></i>${name}</div>
+      <div class="type-grid">
+        <div><b>${fmtInt(n)}<span style="font-size:10px;font-weight:400;color:var(--muted)"> 单</span></b><span>单量占比 ${fmtPct(shareN, 1)}</span></div>
+        <div><b>${fmtWan(gmv, 1)}<span style="font-size:10px;font-weight:400;color:var(--muted)"> 万</span></b><span>金额占比 ${fmtPct(shareGmv, 1)}</span></div>
+        <div><b>${fmtInt(n ? gmv / n : 0)}<span style="font-size:10px;font-weight:400;color:var(--muted)"> 元</span></b><span>客单价</span></div>
+      </div>
+    </div>`;
+  $("#type-compare").innerHTML = `
+    ${card("首购新单", "#4f8660", fN, fGmv, fShareN, totalGmv ? fGmv / totalGmv : 0)}
+    <div class="splitbar"><i style="width:${(fShareN * 100).toFixed(1)}%;background:#4f8660"></i><i style="width:${(rShareN * 100).toFixed(1)}%;background:#d9773a"></i></div>
+    ${card("复购", "#d9773a", rN, rGmv, rShareN, totalGmv ? rGmv / totalGmv : 0)}
+    <div class="callout" style="margin-top:0"><div class="c-title">判断</div>
+      复购占单量 <b>${fmtPct(rShareN, 1)}</b>、金额 <b>${fmtPct(totalGmv ? rGmv / totalGmv : 0, 1)}</b>；
+      复购客单价是首购的 <b>${fN && rN && fGmv && rGmv ? fmt((rGmv / rN) / (fGmv / fN), 2) : "—"} 倍</b>。首购拉新与复购经营需要分开考核。</div>`;
+}
+
+/* ============ 08 明细与行动 ============ */
+function renderDaily(orders, leads) {
+  const arr = dailyAgg(orders, leads);
+  const days = DATA.dates.slice(state.start, state.end + 1);
+  const rows = arr.slice(state.start, state.end + 1);
+  const tot = rows.reduce((a, d) => {
+    a.orders += d.orders; a.gmv += d.gmv; a.rep += d.rep; a.refund += d.refund;
+    a.leads += d.leads; a.fans += d.fans; a.cost += d.cost; return a;
+  }, {orders: 0, gmv: 0, rep: 0, refund: 0, leads: 0, fans: 0, cost: 0});
+  $("#daily-note").textContent = `${days.length} 天 · 合计 ${fmtInt(tot.orders)} 单 / ${fmtWan(tot.gmv, 1)} 万元`;
+  $("#daily-table").innerHTML = `<table class="tbl">
+    <thead><tr>
+      <th>日期</th><th class="num">订单数</th><th class="num">成交金额</th><th class="num">客单价</th>
+      <th class="num">复购单</th><th class="num">退款金额</th><th class="num">前端有效下发</th>
+      <th class="num">加粉数</th><th class="num">投放成本</th><th class="num">当日 ROI</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map((d, i) => `<tr>
+        <td>${days[i]}</td>
+        <td class="num">${fmtInt(d.orders)}</td>
+        <td class="num strong">${fmtInt(d.gmv)}</td>
+        <td class="num">${d.orders ? fmtInt(d.gmv / d.orders) : "—"}</td>
+        <td class="num">${fmtInt(d.rep)}</td>
+        <td class="num">${fmtInt(d.refund)}</td>
+        <td class="num">${fmtInt(d.leads)}</td>
+        <td class="num">${fmtInt(d.fans)}</td>
+        <td class="num">${fmtInt(d.cost)}</td>
+        <td class="num"><span class="pill ${d.cost > 0 && d.gmv / d.cost >= 1 ? "green" : d.cost > 0 ? "red" : "gray"}">${d.cost > 0 ? fmt(d.gmv / d.cost, 2) : "—"}</span></td>
+      </tr>`).join("")}
+      <tr class="total">
+        <td>合计</td>
+        <td class="num">${fmtInt(tot.orders)}</td>
+        <td class="num">${fmtInt(tot.gmv)}</td>
+        <td class="num">${tot.orders ? fmtInt(tot.gmv / tot.orders) : "—"}</td>
+        <td class="num">${fmtInt(tot.rep)}</td>
+        <td class="num">${fmtInt(tot.refund)}</td>
+        <td class="num">${fmtInt(tot.leads)}</td>
+        <td class="num">${fmtInt(tot.fans)}</td>
+        <td class="num">${fmtInt(tot.cost)}</td>
+        <td class="num">${tot.cost > 0 ? fmt(tot.gmv / tot.cost, 2) : "—"}</td>
+      </tr>
+    </tbody>
+  </table>`;
+}
+
+function renderInsights() {
+  const O = DATA.orders, L = DATA.leads;
+  const totalGmv = sum(O, o => o.a), totalCost = sum(L, l => l.cost);
+  const ch = computeChannels(O, L), buckets = quadBuckets(ch);
+  const bad = buckets.find(b => b.name === "重点优化·压成本");
+  const good = buckets.find(b => b.name === "高潜渠道·可扩量");
+  let net30 = 0, newRoi = totalCost > 0 ? totalGmv / totalCost : 0;
+  if (bad && good && bad.roi != null && good.roi != null) {
+    net30 = bad.cost * 0.3 * (good.roi - bad.roi);
+    newRoi = (totalGmv + net30) / totalCost;
+  }
+
+  const fLeadsAll = L.filter(l => l.c !== "CH00");
+  const frontLeads = sum(fLeadsAll, l => l.n), fans = sum(fLeadsAll, l => l.f);
+  const firstOrders = O.filter(o => o.s === "前端" && o.t === "首购");
+  const firstN = firstOrders.length, firstGmv = sum(firstOrders, o => o.a);
+  const conv = fans > 0 ? firstN / fans : 0, aov = firstN ? firstGmv / firstN : 0;
+  const per1pp = fans * 0.01 * aov, to10 = fans * Math.max(0, 0.10 - conv);
+  const vf = sum(fLeadsAll, l => l.vf), vfo = sum(fLeadsAll, l => l.vfo), fo = sum(fLeadsAll, l => l.fo);
+  const vr = vf > 0 ? vfo / vf : 0, nr = fans - vf > 0 ? (fo - vfo) / (fans - vf) : 0;
+
+  const gstats = DATA.groups.map(g => {
+    const gmv = sum(O.filter(o => o.g === g.id), o => o.a);
+    return {...g, gmv, per: g.headcount ? gmv / g.headcount : 0};
+  });
+  const frontPos = gstats.filter(g => g.side === "前端").map(g => g.per).filter(v => v > 0);
+  const backPos = gstats.filter(g => g.side === "后端").map(g => g.per).filter(v => v > 0);
+  const maxF = Math.max(...frontPos), minF = Math.min(...frontPos);
+  const maxB = Math.max(...backPos), minB = Math.min(...backPos);
+  const zeroGroups = gstats.filter(g => g.gmv === 0);
+  const zeroCost = sum(L.filter(l => zeroGroups.some(z => z.id === l.g)), l => l.cost);
+  const emap = new Map();
+  O.forEach(o => emap.set(o.e, (emap.get(o.e) || 0) + o.a));
+  const eAmts = Array.from(emap.values()).sort((a, b) => b - a);
+  const k20 = Math.ceil(eAmts.length * 0.2);
+  const top20 = sum(eAmts.slice(0, k20), v => v) / totalGmv;
+
+  const badNames = ch.rows.filter(r => r.quad === "重点优化·压成本").map(r => r.name).join("、");
+  const cards = [
+    `<div class="insight">
+      <div class="kick">01 · 渠道预算</div>
+      <h3>六成预算押在两个低效渠道</h3>
+      <p>${badNames ? esc(badNames) : "低效渠道"} 合计占付费预算 <b>${fmtPct(bad ? bad.budgetShare : 0, 1)}</b>（${fmtWan(bad ? bad.cost : 0, 1)} 万），只贡献 <b>${fmtPct(bad ? bad.outputShare : 0, 1)}</b> 的渠道产出，象限 ROI 仅 <b>${bad && bad.roi != null ? fmt(bad.roi, 2) : "—"}</b>；${good ? `${good.n} 个高潜渠道 ROI <b>${fmt(good.roi, 2)}</b>，预算占比只有 ${fmtPct(good.budgetShare, 1)}` : "高潜渠道预算偏低"}。</p>
+      <div class="act">动作：压降低效渠道 30% 预算（约 ${fmtWan(bad ? bad.cost * 0.3 : 0, 1)} 万）转投高潜渠道，静态测算净增产出 <b>${fmtWan(net30, 1)} 万</b>，综合 ROI ${fmt(totalGmv / totalCost, 2)} → <b>${fmt(newRoi, 2)}</b>。按周复盘 ROI 与客单价，设 4 周止损线。</div>
+    </div>`,
+    `<div class="insight">
+      <div class="kick">02 · 转化漏斗</div>
+      <h3>瓶颈不在加粉，在首购</h3>
+      <p>前端加粉率 <b>${fmtPct(frontLeads ? fans / frontLeads : 0, 1)}</b>，但加粉到首购只有 <b>${fmtPct(conv, 2)}</b>。每提升 1 个百分点约多 <b>${fmtInt(fans * 0.01)} 单</b> / <b>${fmtWan(per1pp, 1)} 万元</b>；提到 10% 约多 <b>${fmtInt(to10)} 单</b> / <b>${fmtWan(to10 * aov, 1)} 万元</b>。垂直粉首购转化率 <b>${fmtPct(vr, 1)}</b>，是普通粉的 <b>${nr > 0 ? fmt(vr / nr, 2) : "—"} 倍</b>。</p>
+      <div class="act">动作：先修首购环节——新客首购礼包 + 48 小时跟进 SOP；垂直粉单独建承接链路与权益。观测指标：加粉→首购转化率、首购客单价。</div>
+    </div>`,
+    `<div class="insight">
+      <div class="kick">03 · 组织效能</div>
+      <h3>组间产能断层，尾部在空转</h3>
+      <p>前端人均产出最高 <b>${fmtInt(maxF)} 元</b>、最低 <b>${fmtInt(minF)} 元</b>，相差 <b>${fmt(minF ? maxF / minF : 0, 1)} 倍</b>；后端最高与最低正产出相差 <b>${fmt(minB ? maxB / minB : 0, 1)} 倍</b>，${zeroGroups.length ? `${esc(zeroGroups.map(z => z.name).join("、"))} ${zeroGroups[0].headcount} 人零产出，仍分摊 ${fmtWan(zeroCost, 1)} 万成本` : "无零产出小组"}。前 20% 员工贡献 <b>${fmtPct(top20, 1)}</b> 的成交额。</p>
+      <div class="act">动作：复盘 ${zeroGroups.length ? esc(zeroGroups.map(z => z.name).join("、")) : "末位小组"} 的岗位配置与投放结构，复制头部小组的客户分配与跟进机制；零产出组设 2 周观察期。</div>
+    </div>`,
+  ];
+  $("#insights").innerHTML = cards.join("");
+}
+
+/* ============ 筛选与渲染 ============ */
+function syncGroupOptions() {
+  const gs = DATA.groups.filter(g => state.side === "all" || g.side === state.side);
+  const sel = $("#f-group");
+  sel.innerHTML = `<option value="all">全部小组</option>` + gs.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  if (!gs.some(g => g.id === state.group)) state.group = "all";
+  sel.value = state.group;
+}
+
+function updateHint() {
+  const parts = [];
+  if (state.start !== 0 || state.end !== DATA.dates.length - 1) parts.push(`${DATA.dates[state.start]} ~ ${DATA.dates[state.end]}`);
+  if (state.side !== "all") parts.push(state.side);
+  if (state.group !== "all") parts.push(groupById[state.group].name);
+  $("#f-hint").textContent = parts.length ? "当前：" + parts.join(" · ") : "全量数据 · 14 天";
+}
+
+function renderAll() {
+  const orders = filterOrders(), leads = filterLeads();
+  renderKpis(orders, leads);
+  renderTrend(orders, leads);
+  renderFunnel();
+  renderChannels(orders, leads);
+  renderOrg(orders, leads);
+  renderProducts(orders);
+  renderDaily(orders, leads);
+  updateHint();
+}
+
+function init() {
+  const s = $("#f-start"), e = $("#f-end");
+  const opts = DATA.dates.map((d, i) => `<option value="${i}">${d}</option>`).join("");
+  s.innerHTML = opts; e.innerHTML = opts;
+  s.value = state.start; e.value = state.end;
+  syncGroupOptions();
+
+  s.addEventListener("change", ev => {
+    state.start = +ev.target.value;
+    if (state.start > state.end) { state.end = state.start; e.value = state.end; }
+    renderAll();
+  });
+  e.addEventListener("change", ev => {
+    state.end = +ev.target.value;
+    if (state.end < state.start) { state.start = state.end; s.value = state.start; }
+    renderAll();
+  });
+  $("#f-side").addEventListener("change", ev => {
+    state.side = ev.target.value;
+    syncGroupOptions();
+    renderAll();
+  });
+  $("#f-group").addEventListener("change", ev => {
+    state.group = ev.target.value;
+    renderAll();
+  });
+  $("#f-reset").addEventListener("click", () => {
+    state.start = 0; state.end = DATA.dates.length - 1; state.side = "all"; state.group = "all";
+    s.value = 0; e.value = state.end; $("#f-side").value = "all";
+    syncGroupOptions();
+    renderAll();
+  });
+
+  renderInsights();
+  renderAll();
+
+  // 侧栏滚动高亮
+  const secEls = $$("main .sec"), navEls = $$(".nav-item");
+  const onScroll = () => {
+    let cur = secEls[0].id;
+    for (const el of secEls) { if (el.getBoundingClientRect().top <= 110) cur = el.id; }
+    navEls.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur));
+  };
+  window.addEventListener("scroll", onScroll, {passive: true});
+  onScroll();
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

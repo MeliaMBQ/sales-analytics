@@ -1,0 +1,511 @@
+{
+  "summary": {
+    "total": 61,
+    "passed": 61,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "category": "规模",
+      "item": "dim_date 行数",
+      "expected": "14",
+      "actual": "14",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_date 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "dim_group 行数",
+      "expected": "9",
+      "actual": "9",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_group 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "dim_employee 行数",
+      "expected": "114",
+      "actual": "114",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_employee 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "dim_channel 行数",
+      "expected": "20",
+      "actual": "20",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_channel 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "dim_product 行数",
+      "expected": "8",
+      "actual": "8",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_product 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "dim_commission_rule 行数",
+      "expected": "17",
+      "actual": "17",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "dim_commission_rule 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "fact_leads 行数",
+      "expected": "20360",
+      "actual": "20360",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "fact_leads 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "规模",
+      "item": "fact_orders 行数",
+      "expected": "1277",
+      "actual": "1277",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "主键",
+      "item": "fact_orders 主键重复数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "完整性",
+      "item": "fact_orders 关键字段缺失行数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "完整性",
+      "item": "fact_leads 关键字段缺失行数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "完整性",
+      "item": "dim_employee 关键字段缺失行数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "完整性",
+      "item": "dim_channel 关键字段缺失行数",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "完整性",
+      "item": "dim_employee 空字符串分组数（应为 NULL 或有效组）",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_orders.order_amt > 0",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_orders.refund_amt 在 [0, order_amt]",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_orders.settled_amt 在 [0, order_amt]",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_leads.lead_cost >= 0",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_leads 标记列仅取 0/1",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "fact_orders 标记列仅取 0/1",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "垂直粉必然已加粉",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "非 CH00 线索中，未加粉却标记首购的数量",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "订单日期与 date_key 一致",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "线索日期与 date_key 一致",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "订单日期在统计周期内",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "订单 group 与员工所属组一致",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "线索 group 与员工所属组一致",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "订单状态与签收/退款字段自洽",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "提成规则区间合法（tier_min < tier_max）",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "一致性",
+      "item": "提成规则无重叠（同 side+role 区间两两不相交）",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_orders.date_key → dim_date",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_orders.group_id → dim_group",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_orders.employee_id → dim_employee",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_orders.channel_id → dim_channel",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_orders.product_id → dim_product",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_leads.date_key → dim_date",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_leads.group_id → dim_group",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_leads.employee_id → dim_employee",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "fact_leads.channel_id → dim_channel",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "外键",
+      "item": "dim_employee.group_id → dim_group（管理层除外）",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "成交金额合计（GMV）",
+      "expected": "2,275,517.22",
+      "actual": "2,275,517.22",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "签收金额合计",
+      "expected": "1,676,035.51",
+      "actual": "1,676,035.51",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "退款金额合计",
+      "expected": "89,878.17",
+      "actual": "89,878.17",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "投放成本合计",
+      "expected": "1,528,795.17",
+      "actual": "1,528,795.17",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "线索总数",
+      "expected": "20,360.00",
+      "actual": "20,360.00",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "加粉总数",
+      "expected": "8,820.00",
+      "actual": "8,820.00",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "订单总数",
+      "expected": "1,277.00",
+      "actual": "1,277.00",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "GMV = 前端 + 后端",
+      "expected": "2,275,517.22",
+      "actual": "2,275,517.22",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "前端 GMV = 外部渠道产出（不含 CH00）",
+      "expected": "839,397.82",
+      "actual": "839,397.82",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "后端 GMV = CH00 内部转单产出",
+      "expected": "1,436,119.40",
+      "actual": "1,436,119.40",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "全口径成本 = 前端获客 + CH00 转单分摊",
+      "expected": "1,528,795.17",
+      "actual": "1,528,795.17",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "日汇总 GMV = 总账 GMV",
+      "expected": "2,275,517.22",
+      "actual": "2,275,517.22",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "GMV − 退款 = 核算业绩",
+      "expected": "2,185,639.05",
+      "actual": "2,185,639.05",
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "category": "对账",
+      "item": "提成合计",
+      "expected": "336,934.59",
+      "actual": "336,934.59",
+      "status": "PASS",
+      "note": ""
+    }
+  ],
+  "warnings": [
+    {
+      "item": "线索表 is_first_order 标记与订单表首购单数存在小幅差异",
+      "detail": "全部线索标记 858 vs 订单首购 856（差 2 条）；前端 641 vs 639（差 2 条，占前端线索 0.01%）。漏斗中的首购以订单表口径为准。"
+    },
+    {
+      "item": "部分员工无产出属于数据事实，不是缺失",
+      "detail": "114 名员工中 102 人有订单产出；9 名销售专员核算业绩为 0，不进入提成档位（下界开区间），提成按 0 计。"
+    },
+    {
+      "item": "金额为脱敏缩放口径",
+      "detail": "金额绝对值经过统一系数缩放，比率、结构与相对关系保持真实业务特征，但不代表真实业务体量。"
+    }
+  ]
+}
